@@ -1,0 +1,98 @@
+<div class="cinta" [class.insegura]="cara() === 'vulnerable'">
+  <div class="ancho">
+    <p>
+      @if (cara() === 'segura') { Estás en la <b>tienda segura</b>. } @else { Estás en la <b>tienda vulnerable</b>. Es insegura a propósito. }
+    </p>
+    <button type="button" class="boton liso" (click)="cambiarDe(cara() === 'segura' ? 'vulnerable' : 'segura')">
+      Ir a la {{ cara() === 'segura' ? 'vulnerable' : 'segura' }}
+    </button>
+  </div>
+</div>
+
+<div class="ancho tienda">
+  <section aria-labelledby="catalogo">
+    <div class="cabecera">
+      <h1 id="catalogo">Todo lo que cierra bien</h1>
+      <form role="search" (ngSubmit)="buscar()">
+        <label class="oculto" for="buscador">Buscar en el catálogo</label>
+        <input id="buscador" name="q" type="search" placeholder="Buscar por nombre" [(ngModel)]="texto" />
+        <button class="boton">Buscar</button>
+      </form>
+    </div>
+
+    <ul class="catalogo">
+      @for (p of productos(); track p.id) {
+        <li>
+          <app-dibujo [de]="p.dibujo" />
+          <h2>{{ p.nombre }}</h2>
+          <p>{{ p.descripcion }}</p>
+          <div class="pie">
+            <span class="precio">{{ euros(p.precio) }}</span>
+            <button type="button" class="boton" (click)="echar(p)" [attr.aria-label]="'Añadir ' + p.nombre + ' a la cesta'">Añadir</button>
+          </div>
+        </li>
+      } @empty {
+        <li class="nada">No hay nada con ese nombre. Prueba con «candado» o deja el buscador vacío para verlo todo.</li>
+      }
+    </ul>
+  </section>
+
+  <aside>
+    <div class="mensajes" aria-live="polite">
+      @if (aviso()) { <p class="aviso">{{ aviso() }}</p> }
+      @if (fallo()) { <p class="fallo">{{ fallo() }}</p> }
+    </div>
+
+    <section aria-labelledby="t-cesta">
+      <h2 id="t-cesta">Tu cesta</h2>
+      @if (cesta().length) {
+        <ul class="lineas">
+          @for (l of cesta(); track l.producto.id) {
+            <li>
+              <span>{{ l.cantidad }} × {{ l.producto.nombre }}</span>
+              <span>{{ euros(l.producto.precio * l.cantidad) }}</span>
+              <button type="button" (click)="quitar(l.producto.id)" [attr.aria-label]="'Quitar ' + l.producto.nombre">Quitar</button>
+            </li>
+          }
+        </ul>
+        <p class="total"><span>Total</span><span>{{ euros(total()) }}</span></p>
+        @if (cuenta()) {
+          <form (ngSubmit)="comprar()">
+            <label>Dirección de entrega <input name="direccion" required minlength="3" [(ngModel)]="direccion" /></label>
+            <label>Cupón, si tienes <input name="cupon" [(ngModel)]="cupon" /></label>
+            <button class="boton laton" [disabled]="ocupado()">Hacer el pedido</button>
+          </form>
+        } @else {
+          <p class="suave">Entra en tu cuenta para terminar la compra.</p>
+        }
+      } @else {
+        <p class="suave">Está vacía.</p>
+      }
+    </section>
+
+    <section aria-labelledby="t-cuenta">
+      <h2 id="t-cuenta">Tu cuenta</h2>
+      @if (cuenta(); as c) {
+        <p>Hola, {{ c.nombre }}. <button type="button" class="enlace" (click)="salir()">Salir</button></p>
+        <ul class="lineas">
+          @for (p of pedidos(); track p.id) {
+            <li>
+              <span>Pedido {{ p.id }}<small>{{ p.detalle }}</small></span>
+              <span>{{ euros(p.total) }}</span>
+              @if (p.estado === 'pendiente') {
+                <button type="button" (click)="pagar(p.id)" [disabled]="ocupado()">Pagar</button>
+              } @else { <span class="suave">Pagado</span> }
+            </li>
+          }
+        </ul>
+      } @else {
+        <form (ngSubmit)="entrar()">
+          <label>Correo <input name="correo" type="email" autocomplete="off" required [(ngModel)]="correo" /></label>
+          <label>Contraseña <input name="clave" type="password" autocomplete="off" required [(ngModel)]="clave" /></label>
+          <button class="boton" [disabled]="ocupado()">Entrar</button>
+        </form>
+        <p class="suave">Cuenta de prueba: ana&#64;ejemplo.test, contraseña <code>paraguas-azul-7</code>.</p>
+      }
+    </section>
+  </aside>
+</div>

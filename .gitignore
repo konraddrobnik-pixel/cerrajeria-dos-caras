@@ -1,0 +1,9 @@
+node_modules/
+web/dist/
+web/.angular/
+registros/
+test-results/
+playwright-report/
+coverage/
+.env
+web/demostracion/

@@ -1,0 +1,42 @@
+{
+  "name": "cerrajeria-dos-caras",
+  "version": "1.0.0",
+  "private": true,
+  "description": "La misma tienda, dos veces: una con seis fallos de seguridad y otra con los seis corregidos.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "preparar": "npm install && npm --prefix web install && npm run web:compilar",
+    "start": "tsx servidor/src/index.ts",
+    "web:compilar": "npm --prefix web run build",
+    "demo:compilar": "tsx servidor/src/laboratorio/grabar.ts && npm --prefix web run build -- --configuration demostracion",
+    "demo:ver": "tsx servidor/src/ver-demostracion.ts",
+    "tipos": "tsc --noEmit",
+    "test": "jest",
+    "test:e2e": "playwright test",
+    "verificar": "npm run tipos && npm test && npm run test:e2e"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "helmet": "^9.0.0",
+    "tsx": "^4.23.18",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66",
+    "@swc/core": "^1.16.32",
+    "@swc/jest": "^0.2.39",
+    "@types/express": "^5.0.6",
+    "@types/jest": "^30.0.0",
+    "@types/node": "^22.20.8",
+    "@types/supertest": "^7.2.1",
+    "jest": "30.4.2",
+    "supertest": "^7.3.2",
+    "typescript": "^6.0.3"
+  },
+  "overrides": {
+    "glob": "^14.0.6"
+  }
+}
